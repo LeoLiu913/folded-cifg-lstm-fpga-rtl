@@ -15,7 +15,11 @@ Bit-exact **SystemVerilog RTL** implementation of a folded **H=20 CIFG-LSTM + La
 
 ## 1. Why CIFG-LSTM for XC7Z020?
 
-![CIFG vs Standard LSTM](docs/figures/cifg_vs_lstm.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/cifg_vs_lstm.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/figures/light/cifg_vs_lstm_light.png">
+  <img alt="CIFG vs Standard LSTM" src="docs/figures/light/cifg_vs_lstm_light.png">
+</picture>
 
 - **25% Matrix-Multiply Elimination**: Coupling the forget gate (`f_t = 1 - i_t`, implemented in RTL as exact unsigned `u12` subtraction `f = 2048 - i` with 0 DSP / 0 ROM) removes the entire forget-gate MVM (`4H = 80` rows -> `3H = 60` rows, `-24.5%` parameters, `-24.6%` MACs).
 - **Fits Tight 220-DSP Budget**: Enables full Stage-5 receiver closure on `XC7Z020` at **193 / 220 DSP48E1 (87.7%)** and `100 MHz` (`II = 104`) with only `+0.00167` FP32 SER shift (`0.20090 -> 0.20257`).
@@ -25,20 +29,32 @@ Bit-exact **SystemVerilog RTL** implementation of a folded **H=20 CIFG-LSTM + La
 ## 2. Hardware Architecture & Overlapped Pipeline
 
 ### Stage-5 ZedBoard Complete Receiver Datapath
-![Stage-5 Receiver Blueprint](docs/figures/stage5_receiver_blueprint.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/stage5_receiver_blueprint.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/figures/light/stage5_receiver_blueprint_light.png">
+  <img alt="Stage-5 Receiver Blueprint" src="docs/figures/light/stage5_receiver_blueprint_light.png">
+</picture>
 
 - **Portable Fixed-Point Frontend**: Phase-continuous P36 CFO NCO (`6 DSP`), tail-flush isolator (`+256` zeros downstream of NCO), `257-tap Q16` symmetric SRRC with phase-0 `/4` retention (`30 DSP`), causal AGC (`19 DSP`), D48 circular window builder, and ties-away `s12/F8` quantizer.
-- **Zero-Stall Observability**: Four passive CRC32 handshaking monitors (`NCO`, `SRRC`, `AGC`, `Feature`) verify cycle-accurate parity between SW golden, RTL xsim, and real ZedBoard hardware.
+- **Zero-Stall Observability**: Four passive CRC32 handshaking monitors (`NCO`, `SRRC`, `AGC`, `Feature`) verify cycle-accurate parity between SW golden, RTL xsim, and real ZedBoard hardware. Routed utilization, timing, and power sign-off: [docs/reports/ROUTED_TIMING_AND_CDC_SUMMARY.md](docs/reports/ROUTED_TIMING_AND_CDC_SUMMARY.md).
 
 ### `NN_DEMODULATOR` Internal Micro-Architecture (`A2 V8-COMB`)
-![NN_DEMODULATOR Internal Architecture](docs/figures/nn_demodulator_blueprint.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/nn_demodulator_blueprint.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/figures/light/nn_demodulator_blueprint_light.png">
+  <img alt="NN_DEMODULATOR Internal Architecture" src="docs/figures/light/nn_demodulator_blueprint_light.png">
+</picture>
 
-- **Row-Parallel Folded MVM (`60x68`)**: `10 x (68x72b)` weight ROM banks (`20 RAMB18E1`) stream into `120 DSP48E1` (`PREG=0`) with serial prefix-proven overflow-free accumulators (`accW s26/F19`, `accR s25/F21`).
+- **Row-Parallel Folded MVM (`60×68`)**: `10 × (68×72b)` weight ROM banks (`20 RAMB18E1`) stream into `120 DSP48E1` (`PREG=0`) with serial prefix-proven overflow-free accumulators (`accW s26/F19`, `accR s25/F21`).
 - **Stall-Safe 4-Slot Reservation FIFO**: Bridges the pulse-only `a2f_core` to a fully backpressurable `M_AXIS_DECISION` output (verified under 600-cycle DMA stalls with `0` drops and `0` mismatches).
-- **Exact Fixed-Point LayerNorm & Activations**: Pair-LUT linear interpolation (`2 RAMB36E1`) for `sigma`/`tanh`, exact `div20` (3c), floor `isqrt` (16c), and `udiv` (24c) (`11 DSP`). Full bit-width & rounding contract: [docs/architecture/A2_FIXED_POINT_CONTRACT.md](docs/architecture/A2_FIXED_POINT_CONTRACT.md).
+- **Exact Fixed-Point LayerNorm & Activations**: Pair-LUT linear interpolation (`2 RAMB36E1`) for `σ`/`tanh`, exact `div20` (3c), floor `isqrt` (16c), and `udiv` (24c) (`11 DSP`). Full bit-width & rounding contract: [docs/architecture/A2_FIXED_POINT_CONTRACT.md](docs/architecture/A2_FIXED_POINT_CONTRACT.md).
 
 ### Cycle-Accurate Overlapped Core Schedule (`II = 104 cycles`)
-![A2 Overlapped Timeline](docs/figures/a2_overlapped_timeline.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/a2_overlapped_timeline.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/figures/light/a2_overlapped_timeline_light.png">
+  <img alt="A2 Overlapped Timeline" src="docs/figures/light/a2_overlapped_timeline_light.png">
+</picture>
 
 - `a2f_recurrent(n+1)` (`102 cyc`) executes concurrently with `a2f_ln_fc(n)` (`102 cyc`), overlapping input collection with core launch (`F0 -> F48 -> F150 -> F254`) for steady-state **`II = 104 cycles`** at `100 MHz`.
 
@@ -57,18 +73,26 @@ Bit-exact **SystemVerilog RTL** implementation of a folded **H=20 CIFG-LSTM + La
 
 > **Why Stage-6 uses Stage-1 Overlay**: Stage-5 hardcodes fixed 510-vector framing (`start = 324`) and host-supplied P36 CFO commands, whereas Stage-6 autonomous sync uses dynamic `origin + 784` timing from a `32,768`-point FFT CFO estimator and `L = 64` Header/CPO detector. Running the autonomous frontend in host SW and streaming D48/F8 features into the Stage-1 overlay proves bit-exact hardware equivalence of the frozen A2 IP across `-5..+15 dB`.
 
-![Stage-6 21-Point Board SER Equivalence](docs/figures/stage6_21point_ser.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/stage6_21point_ser.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/figures/light/stage6_21point_ser_light.png">
+  <img alt="Stage-6 21-Point Board SER Equivalence" src="docs/figures/light/stage6_21point_ser_light.png">
+</picture>
 
-- **Why ZedBoard Scope Closed**: Measured Cortex-A9 C+NEON PS CFO observation (`N = 32,768`) takes **`p50 = 72.817 ms`** vs the `4.2667 ms` real-time window (`17.1x` short; `5,527` backlog in 25 s), while `XC7Z020` has only `27` DSPs free after Stage-5. Full closure & feasibility details: [docs/architecture/STAGE_PROGRESSION_AND_VERIFICATION.md](docs/architecture/STAGE_PROGRESSION_AND_VERIFICATION.md).
+- **Why ZedBoard Scope Closed**: Measured Cortex-A9 C+NEON PS CFO observation (`N = 32,768`) takes **`p50 = 72.817 ms`** vs the `4.2667 ms` real-time window (`17.1×` short; `5,527` backlog in 25 s), while `XC7Z020` has only `27` DSPs free after Stage-5. Full closure & feasibility details: [docs/architecture/STAGE_PROGRESSION_AND_VERIFICATION.md](docs/architecture/STAGE_PROGRESSION_AND_VERIFICATION.md).
 
 ---
 
 ## 4. Next-Gen Platform: RFSoC 4x2 Bring-Up (`XCZU48DR`)
 
-![RFSoC Capture Dataflow & CDC](docs/figures/rfsoc_capture_dataflow.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/rfsoc_capture_dataflow.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/figures/light/rfsoc_capture_dataflow_light.png">
+  <img alt="RFSoC Capture Dataflow & CDC" src="docs/figures/light/rfsoc_capture_dataflow_light.png">
+</picture>
 
-- **Verified Capture Chain & Static CDC**: Tile 224 ADC0 (`4.9152 GS/s -> 16x DDC -> 307.2 MS/s`, 128b @ `38.400 MHz`) crosses via a `2048x128b` async BRAM FIFO into `100.000 MHz` IOPLL fabric (`axis_packetizer` + AXI DMA S2MM). Post-route timing closes cleanly (`WNS +2.385 ns` no-mixer / `+2.250 ns` 2.4 GHz Fine Mixer; `1.56%` LUT, `0%` DSP) with **`report_cdc`: 11+2 Safe, 0 Unsafe/Unknown**.
-- **On-Board Step 1–2 Baseline (50 Ω Termination)**: Single-shot `16 KiB` (`8,192 x int16`, `26.67 us`) DMA S2MM capture on ADC-D measures **Noise RMS `7.5125 codes (-72.79 dBFS)`**, **DC `-2.3071 codes (-83.05 dBFS)`**, and a flat broadband `8,192`-point Hann FFT (`37.5 kHz/bin`) with no dominant narrowband spur.
+- **Verified Capture Chain & Static CDC**: Tile 224 ADC0 (`4.9152 GS/s -> 16× DDC -> 307.2 MS/s`, 128b @ `38.400 MHz`) crosses via a `2048×128b` async BRAM FIFO into `100.000 MHz` IOPLL fabric (`axis_packetizer` + AXI DMA S2MM). Post-route timing closes cleanly (`WNS +2.385 ns` no-mixer / `+2.250 ns` 2.4 GHz Fine Mixer; `1.56%` LUT, `0%` DSP) with **`report_cdc`: 11+2 Safe, 0 Unsafe/Unknown** — see [docs/reports/ROUTED_TIMING_AND_CDC_SUMMARY.md](docs/reports/ROUTED_TIMING_AND_CDC_SUMMARY.md).
+- **On-Board Step 1–2 Baseline (50 Ω Termination)**: Single-shot `16 KiB` (`8,192 × int16`, `26.67 μs`) DMA S2MM capture on ADC-D measures **Noise RMS `7.5125 codes (-72.79 dBFS)`**, **DC `-2.3071 codes (-83.05 dBFS)`**, and a flat broadband `8,192`-point Hann FFT (`37.5 kHz/bin`) with no dominant narrowband spur.
 
 <table>
   <tr>
@@ -93,7 +117,7 @@ folded-cifg-lstm-fpga-rtl/
 ├── tb/                         # Self-checking SystemVerilog testbenches (A2 AXI/core, NCO, Stage-5 chain, packetizer)
 ├── scripts/                    # PYNQ replay runners, independent 607-check Stage-5 verifier, RFSoC capture analyzer
 └── docs/
-    ├── figures/                # Dark architectural blueprints and measured hardware plots
+    ├── figures/                # Dual-theme (light/ & dark) architectural blueprints and measured hardware plots
     ├── architecture/           # ADR-004 migration contract, A2 fixed-point spec, Stage 1-6 verification summary
     └── reports/                # Routed Vivado utilization/power reports & timing/CDC sign-off table
 ```
