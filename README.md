@@ -2,6 +2,8 @@
 
 Bit-exact **SystemVerilog RTL** implementation of a folded **H=20 CIFG-LSTM + LayerNorm** neural QPSK demodulator (`user.org:user:nn_demodulator:2.0`, ABI `0xA2C12001`) with a portable fixed-point digital receiver frontend (`P36 CFO NCO -> 257-tap SRRC -> Causal AGC -> D48 -> F8`) qualified on **ZedBoard (`XC7Z020`)**, alongside the next-generation **RFSoC 4x2 (`XCZU48DR`)** RF-ADC capture bring-up and autonomous Stage-6 receiver migration contract.
 
+> **Related Publication**: Hardware realization extending our *Advances in Space Research* (2026) paper — DOI: [10.1016/j.asr.2026.05.094](https://doi.org/10.1016/j.asr.2026.05.094) · [ScienceDirect](https://www.sciencedirect.com/science/article/pii/S0273117726007659).
+
 | Metric | Verified Hardware Result |
 | --- | --- |
 | **Target FPGAs** | Avnet ZedBoard (`XC7Z020`, Vivado 2019.2) & RealDigital RFSoC 4x2 (`XCZU48DR`, Vivado 2024.1) |
@@ -120,4 +122,27 @@ folded-cifg-lstm-fpga-rtl/
     ├── figures/                # Dual-theme (light/ & dark) architectural blueprints and measured hardware plots
     ├── architecture/           # ADR-004 migration contract, A2 fixed-point spec, Stage 1-6 verification summary
     └── reports/                # Routed Vivado utilization/power reports & timing/CDC sign-off table
+```
+
+---
+
+## 6. Related Publication
+
+This FPGA RTL architecture extends the end-to-end neural QPSK demodulation framework published in:
+
+> G.-L. Liu, C.-Y. Shih, and C. Y. Lin, "End-to-End Deep Learning Quadrature Phase Shift Keying Demodulation with Channel and Receiver Impairments," *Advances in Space Research*, vol. 78, no. 4, pp. 3655–3672, 2026.  
+> DOI: [https://doi.org/10.1016/j.asr.2026.05.094](https://doi.org/10.1016/j.asr.2026.05.094) · ScienceDirect: [https://www.sciencedirect.com/science/article/pii/S0273117726007659](https://www.sciencedirect.com/science/article/pii/S0273117726007659)
+
+```bibtex
+@article{liu2026qpsk_lstm_demod,
+  author  = {Liu, G.-L. and Shih, C.-Y. and Lin, C. Y.},
+  title   = {End-to-End Deep Learning Quadrature Phase Shift Keying Demodulation with Channel and Receiver Impairments},
+  journal = {Advances in Space Research},
+  volume  = {78},
+  number  = {4},
+  pages   = {3655--3672},
+  year    = {2026},
+  doi     = {10.1016/j.asr.2026.05.094},
+  url     = {https://www.sciencedirect.com/science/article/pii/S0273117726007659}
+}
 ```
