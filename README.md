@@ -46,7 +46,7 @@ Bit-exact **SystemVerilog RTL** implementation of a folded **H=20 CIFG-LSTM + La
 
 ### `NN_DEMODULATOR` Internal Micro-Architecture (`A2 V8-COMB`)
 <p align="center">
-  
+  <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/figures/nn_demodulator_github.png">
     <source media="(prefers-color-scheme: light)" srcset="docs/figures/light/nn_demodulator_github_light.png">
     <img alt="NN_DEMODULATOR Internal Architecture" src="docs/figures/light/nn_demodulator_github_light.png" width="100%">
@@ -59,10 +59,10 @@ Bit-exact **SystemVerilog RTL** implementation of a folded **H=20 CIFG-LSTM + La
 
 ### Cycle-Accurate Overlapped Core Schedule (`II = 104 cycles`)
 <p align="center">
-  
+  <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/figures/a2_overlapped_timeline.png">
     <source media="(prefers-color-scheme: light)" srcset="docs/figures/light/a2_overlapped_timeline_light.png">
-    <img alt="A2 Overlapped Timeline" src="docs/figures/light/a2_overlapped_timeline_light.png">
+    <img alt="A2 Overlapped Timeline" src="docs/figures/light/a2_overlapped_timeline_light.png" width="100%">
   </picture>
 </p>
 
