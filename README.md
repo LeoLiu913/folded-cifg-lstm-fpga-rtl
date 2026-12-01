@@ -37,8 +37,6 @@ Bit-exact **SystemVerilog RTL** implementation of a folded **H=20 CIFG-LSTM + La
     <source media="(prefers-color-scheme: light)" srcset="docs/figures/light/stage5_receiver_github_light.png">
     <img alt="Stage-5 Receiver Blueprint" src="docs/figures/light/stage5_receiver_github_light.png" width="100%">
   </picture>
-  <br>
-  <sub>GitHub-readable overview (editable <code>.drawio</code> included). Full register/address schematic preserved at <a href="docs/figures/stage5_receiver_blueprint.png">dark</a> / <a href="docs/figures/light/stage5_receiver_blueprint_light.png">light</a>.</sub>
 </p>
 
 - **Portable Fixed-Point Frontend**: Phase-continuous P36 CFO NCO (`6 DSP`), tail-flush isolator (`+256` zeros downstream of NCO), `257-tap Q16` symmetric SRRC with phase-0 `/4` retention (`30 DSP`), causal AGC (`19 DSP`), D48 circular window builder, and ties-away `s12/F8` quantizer.
@@ -51,8 +49,6 @@ Bit-exact **SystemVerilog RTL** implementation of a folded **H=20 CIFG-LSTM + La
     <source media="(prefers-color-scheme: light)" srcset="docs/figures/light/nn_demodulator_github_light.png">
     <img alt="NN_DEMODULATOR Internal Architecture" src="docs/figures/light/nn_demodulator_github_light.png" width="100%">
   </picture>
-  <br>
-  <sub>GitHub-readable overview (editable <code>.drawio</code> included). Full signal-level schematic preserved at <a href="docs/figures/nn_demodulator_blueprint.png">dark</a> / <a href="docs/figures/light/nn_demodulator_blueprint_light.png">light</a>.</sub>
 </p>
 
 - **Row-Parallel Folded MVM (`60×68`)**: `10 × (68×72b)` weight ROM banks (`20 RAMB18E1`) stream into `120 DSP48E1` (`PREG=0`) with serial prefix-proven overflow-free accumulators (`accW s26/F19`, `accR s25/F21`).
