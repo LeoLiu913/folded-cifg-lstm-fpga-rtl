@@ -31,21 +31,29 @@ Bit-exact **SystemVerilog RTL** implementation of a folded **H=20 CIFG-LSTM + La
 ## 2. Hardware Architecture & Overlapped Pipeline
 
 ### Stage-5 ZedBoard Complete Receiver Datapath
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/stage5_receiver_blueprint.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/figures/light/stage5_receiver_blueprint_light.png">
-  <img alt="Stage-5 Receiver Blueprint" src="docs/figures/light/stage5_receiver_blueprint_light.png">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/figures/stage5_receiver_github.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/figures/light/stage5_receiver_github_light.png">
+    <img alt="Stage-5 Receiver Blueprint" src="docs/figures/light/stage5_receiver_github_light.png" width="100%">
+  </picture>
+  <br>
+  <sub>GitHub-readable overview (editable <code>.drawio</code> included). Full register/address schematic preserved at <a href="docs/figures/stage5_receiver_blueprint.png">dark</a> / <a href="docs/figures/light/stage5_receiver_blueprint_light.png">light</a>.</sub>
+</p>
 
 - **Portable Fixed-Point Frontend**: Phase-continuous P36 CFO NCO (`6 DSP`), tail-flush isolator (`+256` zeros downstream of NCO), `257-tap Q16` symmetric SRRC with phase-0 `/4` retention (`30 DSP`), causal AGC (`19 DSP`), D48 circular window builder, and ties-away `s12/F8` quantizer.
 - **Zero-Stall Observability**: Four passive CRC32 handshaking monitors (`NCO`, `SRRC`, `AGC`, `Feature`) verify cycle-accurate parity between SW golden, RTL xsim, and real ZedBoard hardware. Routed utilization, timing, and power sign-off: [docs/reports/ROUTED_TIMING_AND_CDC_SUMMARY.md](docs/reports/ROUTED_TIMING_AND_CDC_SUMMARY.md).
 
 ### `NN_DEMODULATOR` Internal Micro-Architecture (`A2 V8-COMB`)
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/nn_demodulator_blueprint.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/figures/light/nn_demodulator_blueprint_light.png">
-  <img alt="NN_DEMODULATOR Internal Architecture" src="docs/figures/light/nn_demodulator_blueprint_light.png">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/figures/nn_demodulator_github.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/figures/light/nn_demodulator_github_light.png">
+    <img alt="NN_DEMODULATOR Internal Architecture" src="docs/figures/light/nn_demodulator_github_light.png" width="100%">
+  </picture>
+  <br>
+  <sub>GitHub-readable overview (editable <code>.drawio</code> included). Full signal-level schematic preserved at <a href="docs/figures/nn_demodulator_blueprint.png">dark</a> / <a href="docs/figures/light/nn_demodulator_blueprint_light.png">light</a>.</sub>
+</p>
 
 - **Row-Parallel Folded MVM (`60×68`)**: `10 × (68×72b)` weight ROM banks (`20 RAMB18E1`) stream into `120 DSP48E1` (`PREG=0`) with serial prefix-proven overflow-free accumulators (`accW s26/F19`, `accR s25/F21`).
 - **Stall-Safe 4-Slot Reservation FIFO**: Bridges the pulse-only `a2f_core` to a fully backpressurable `M_AXIS_DECISION` output (verified under 600-cycle DMA stalls with `0` drops and `0` mismatches).
