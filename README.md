@@ -58,11 +58,13 @@ Bit-exact **SystemVerilog RTL** implementation of a folded **H=20 CIFG-LSTM + La
 - **Exact Fixed-Point LayerNorm & Activations**: Pair-LUT linear interpolation (`2 RAMB36E1`) for `σ`/`tanh`, exact `div20` (3c), floor `isqrt` (16c), and `udiv` (24c) (`11 DSP`). Full bit-width & rounding contract: [docs/architecture/A2_FIXED_POINT_CONTRACT.md](docs/architecture/A2_FIXED_POINT_CONTRACT.md).
 
 ### Cycle-Accurate Overlapped Core Schedule (`II = 104 cycles`)
-
-  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/a2_overlapped_timeline.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/figures/light/a2_overlapped_timeline_light.png">
-  <img alt="A2 Overlapped Timeline" src="docs/figures/light/a2_overlapped_timeline_light.png">
-</picture>
+<p align="center">
+  
+    <source media="(prefers-color-scheme: dark)" srcset="docs/figures/a2_overlapped_timeline.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/figures/light/a2_overlapped_timeline_light.png">
+    <img alt="A2 Overlapped Timeline" src="docs/figures/light/a2_overlapped_timeline_light.png">
+  </picture>
+</p>
 
 - `a2f_recurrent(n+1)` (`102 cyc`) executes concurrently with `a2f_ln_fc(n)` (`102 cyc`), overlapping input collection with core launch (`F0 -> F48 -> F150 -> F254`) for steady-state **`II = 104 cycles`** at `100 MHz`.
 
