@@ -16,12 +16,14 @@ Bit-exact **SystemVerilog RTL** implementation of a folded **H=20 CIFG-LSTM + La
 ---
 
 ## 1. Why CIFG-LSTM for XC7Z020?
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/figures/cifg_vs_lstm.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/figures/light/cifg_vs_lstm_light.png">
+    <img alt="CIFG vs Standard LSTM" src="docs/figures/light/cifg_vs_lstm_light.png">
+  </picture>
+</p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/cifg_vs_lstm.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/figures/light/cifg_vs_lstm_light.png">
-  <img alt="CIFG vs Standard LSTM" src="docs/figures/light/cifg_vs_lstm_light.png">
-</picture>
 
 - **25% Matrix-Multiply Elimination**: Coupling the forget gate (`f_t = 1 - i_t`, implemented in RTL as exact unsigned `u12` subtraction `f = 2048 - i` with 0 DSP / 0 ROM) removes the entire forget-gate MVM (`4H = 80` rows -> `3H = 60` rows, `-24.5%` parameters, `-24.6%` MACs).
 - **Fits Tight 220-DSP Budget**: Enables full Stage-5 receiver closure on `XC7Z020` at **193 / 220 DSP48E1 (87.7%)** and `100 MHz` (`II = 104`) with only `+0.00167` FP32 SER shift (`0.20090 -> 0.20257`).
@@ -44,7 +46,7 @@ Bit-exact **SystemVerilog RTL** implementation of a folded **H=20 CIFG-LSTM + La
 
 ### `NN_DEMODULATOR` Internal Micro-Architecture (`A2 V8-COMB`)
 <p align="center">
-  <picture>
+  
     <source media="(prefers-color-scheme: dark)" srcset="docs/figures/nn_demodulator_github.png">
     <source media="(prefers-color-scheme: light)" srcset="docs/figures/light/nn_demodulator_github_light.png">
     <img alt="NN_DEMODULATOR Internal Architecture" src="docs/figures/light/nn_demodulator_github_light.png" width="100%">
@@ -56,7 +58,7 @@ Bit-exact **SystemVerilog RTL** implementation of a folded **H=20 CIFG-LSTM + La
 - **Exact Fixed-Point LayerNorm & Activations**: Pair-LUT linear interpolation (`2 RAMB36E1`) for `σ`/`tanh`, exact `div20` (3c), floor `isqrt` (16c), and `udiv` (24c) (`11 DSP`). Full bit-width & rounding contract: [docs/architecture/A2_FIXED_POINT_CONTRACT.md](docs/architecture/A2_FIXED_POINT_CONTRACT.md).
 
 ### Cycle-Accurate Overlapped Core Schedule (`II = 104 cycles`)
-<picture>
+
   <source media="(prefers-color-scheme: dark)" srcset="docs/figures/a2_overlapped_timeline.png">
   <source media="(prefers-color-scheme: light)" srcset="docs/figures/light/a2_overlapped_timeline_light.png">
   <img alt="A2 Overlapped Timeline" src="docs/figures/light/a2_overlapped_timeline_light.png">
