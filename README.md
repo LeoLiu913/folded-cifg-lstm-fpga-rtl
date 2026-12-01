@@ -2,7 +2,9 @@
 
 Bit-exact **SystemVerilog RTL** implementation of a folded **H=20 CIFG-LSTM + LayerNorm** neural QPSK demodulator (`user.org:user:nn_demodulator:2.0`, ABI `0xA2C12001`) with a portable fixed-point digital receiver frontend (`P36 CFO NCO -> 257-tap SRRC -> Causal AGC -> D48 -> F8`) qualified on **ZedBoard (`XC7Z020`)**, alongside the next-generation **RFSoC 4x2 (`XCZU48DR`)** RF-ADC capture bring-up and autonomous Stage-6 receiver migration contract.
 
-> **Related Publication**: Hardware realization extending our *Advances in Space Research* (2026) paper — DOI: [10.1016/j.asr.2026.05.094](https://doi.org/10.1016/j.asr.2026.05.094) · [ScienceDirect](https://www.sciencedirect.com/science/article/pii/S0273117726007659).
+> **Related Publication & Companion Edge Benchmark**
+> - **Journal Paper (*Advances in Space Research*, 2026)**: DOI: [10.1016/j.asr.2026.05.094](https://doi.org/10.1016/j.asr.2026.05.094) · [ScienceDirect](https://www.sciencedirect.com/science/article/pii/S0273117726007659)
+> - **Embedded GPU / ARM Baseline**: [`LeoLiu913/jetson-orin-nano-qpsk-lstm-demod`](https://github.com/LeoLiu913/jetson-orin-nano-qpsk-lstm-demod) — Jetson Orin Nano 15W ONNX Runtime / TensorRT evaluation (`0.912 ms` / `0.559 Msym/s` at `B=1`, `4.93 W` mean) that quantified the sequential recurrent launch bottleneck motivating this FPGA RTL accelerator.
 
 | Metric | Verified Hardware Result |
 | --- | --- |
@@ -134,7 +136,9 @@ folded-cifg-lstm-fpga-rtl/
 
 ---
 
-## 6. Related Publication
+## 6. Related Publication & Companion Repository
+
+- **Companion Embedded Edge Benchmark**: [`LeoLiu913/jetson-orin-nano-qpsk-lstm-demod`](https://github.com/LeoLiu913/jetson-orin-nano-qpsk-lstm-demod) — Evaluates the frozen `H=32` QPSK LSTM receiver on NVIDIA Jetson Orin Nano (15W) across `CPU`, `CUDA`, and `TensorRT` execution providers, demonstrating why single-stream (`B=1`) recurrent latency (`0.912 ms` vs. `0.2656 ms` frame budget at `1.92 Msym/s`) motivates a dedicated cycle-overlapped FPGA RTL datapath.
 
 This FPGA RTL architecture extends the end-to-end neural QPSK demodulation framework published in:
 
